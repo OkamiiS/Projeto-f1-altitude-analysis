@@ -10,7 +10,10 @@ race_result = pd.merge(dfResults, dfRaces, on="raceId", suffixes=("_resultado", 
 circuit_result = pd.merge(race_result, dfCircuits, on="circuitId", suffixes=("_resCircuito", "_circuito"))
 status_result = pd.merge(circuit_result, dfStatus, on="statusId")
 
-#Conversão de linhas especificas da coluna status para o tipo list
+# Devido a um erro de atribuição, a localição do Rio de Janeiro, ficou por padrão com a altitude em 1126 m e a linha de codigo abaixo, corrigi para 10 m
+dfCircuits.loc[dfCircuits["location"] == "Rio de Janeiro", "alt"] = 10
+
+# Conversão de linhas especificas da coluna status para o tipo list
 terminou = status_result.loc[status_result["status"].str.startswith(("Finished", "+"), na=False), "status"].unique().tolist()
 
 # 1. Motor e Arrefecimento (23 itens)
@@ -70,3 +73,5 @@ status_result["situacao"] = np.select(condicoes, resultados, default="Outros")
 
 # Filtro 2
 status_result = status_result[~((status_result["grid"] == 0) & (status_result["situacao"] != "Terminou"))]
+
+print(status_result["situacao"].value_counts(normalize=True).to_string())
