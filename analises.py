@@ -10,37 +10,63 @@ race_result = pd.merge(dfResults, dfRaces, on="raceId", suffixes=("_resultado", 
 circuit_result = pd.merge(race_result, dfCircuits, on="circuitId", suffixes=("_resCircuito", "_circuito"))
 status_result = pd.merge(circuit_result, dfStatus, on="statusId")
 
-#print(status_result["status"].value_counts().head(30))
-
-# Se possui o status "Did not qualify", o grid vai ser igual a 0
-#print(status_result[status_result["status"] == "Did not qualify"])
-
+#Conversão de linhas especificas da coluna status para o tipo list
 terminou = status_result.loc[status_result["status"].str.startswith(("Finished", "+"), na=False), "status"].unique().tolist()
 
-mecanico = ["Engine", "Gearbox", "Suspension", "Transmission", "Electrical", 
-            "Brakes", "Clutch", "Fuel system", "Turbo", "Hydraulics", "Overheating", 
-            "Ignition", "Oil leak", "Throttle", "Out of fuel", "Halfshaft", "Wheel", 
-            "Oil pressure", "Fuel pump", "Differential", "Tyre", "Fuel leak", "Radiator", 
-            "Power Unit", "Wheel bearing", "Injection", "Fuel pressure", "Water leak", 
-            "Alternator", "Mechanical", "Driveshaft", "Axle", "Battery", "Power loss", "Oil pump", 
-            "Distributor", "Oil pipe", "Electronics", "Water pressure", "Wheel nut", "Water pump",
-            "Exhaust", "Magneto", "Chassis", "Steering", "Supercharger", "Spark plugs", "Crankshaft", 
-            "Engine misfire", "Cooling system", "Water pipe"]
+# 1. Motor e Arrefecimento (23 itens)
+motor_e_arrefecimento = [
+    # Motor e componentes internos / combustão
+    "Engine", "Power Unit", "Crankshaft", "Engine misfire", "Power loss",
+    "Turbo", "Supercharger", "Exhaust",
+    
+    # Ignição direta do motor
+    "Ignition", "Spark plugs", "Distributor", "Magneto",
+    
+    # Arrefecimento (Água / Temperatura)
+    "Overheating", "Cooling system", "Radiator", "Water pump", 
+    "Water leak", "Water pressure", "Water pipe",
+    
+    # Lubrificação do motor (Óleo)
+    "Oil leak", "Oil pressure", "Oil pump", "Oil pipe"
+]
+
+# 2. Outras Mecânicas (28 itens)
+outras_mecanicas = [
+    # Câmbio e Transmissão
+    "Gearbox", "Transmission", "Clutch", "Differential", 
+    "Driveshaft", "Halfshaft", "Axle",
+    
+    # Chassi, Suspensão, Freios e Direção
+    "Chassis", "Suspension", "Brakes", "Steering", 
+    "Wheel", "Tyre", "Wheel bearing", "Wheel nut",
+    
+    # Hidráulica e Genérico
+    "Hydraulics", "Mechanical",
+    
+    # Elétrica e Eletrônica
+    "Electrical", "Electronics", "Battery", "Alternator",
+    
+    # Sistema de Alimentação / Combustível
+    "Fuel system", "Fuel pump", "Fuel leak", "Fuel pressure", 
+    "Out of fuel", "Injection", "Throttle"
+]
 
 acidente = ["Accident", "Collision", "Spun off", "Collision damage"]
 
+# Filtro 1
 status_result = status_result[~status_result["status"].isin(["Did not qualify", "Did not prequalify"])]
 
+# Base para a utilização do "np.select"
 condicoes = [
     status_result["status"].isin(terminou),
-    status_result["status"].isin(mecanico),
+    status_result["status"].isin(motor_e_arrefecimento),
+    status_result["status"].isin(outras_mecanicas),
     status_result["status"].isin(acidente),
 ]
-resultados = ["Terminou", "Mecanico", "Acidente"]
+resultados = ["Terminou", "Motor e arrefecimento", "Outras mecânicas", "Acidente"]
 
+# np.select
 status_result["situacao"] = np.select(condicoes, resultados, default="Outros")
 
+# Filtro 2
 status_result = status_result[~((status_result["grid"] == 0) & (status_result["situacao"] != "Terminou"))]
-
-print(status_result["situacao"].value_counts(normalize=True).to_string())
-#print(status_result[(status_result["status"] == "Withdrew") & status_result["grid"] > 0][["laps", "year"]].to_string())
