@@ -75,9 +75,12 @@ status_result["situacao"] = np.select(condicoes, resultados, default="Outros")
 # Filtro 2
 status_result = status_result[~((status_result["grid"] == 0) & (status_result["situacao"] != "Terminou"))]
 
+# Renomeação
+status_result = status_result.rename(columns={"name_circuito": "name"})
+
 conexao = sqlite3.connect("banco_de_dados_F1.db")
 status_result[["resultId", "raceId", "year", "circuitId", 
-               "name_circuito", "location", "country", "alt", 
+               "name", "location", "country", "alt", 
                "grid", "positionOrder", "laps", "status", "situacao"
                ]].to_sql(
     name="Dados_Formula_1",
@@ -87,10 +90,24 @@ status_result[["resultId", "raceId", "year", "circuitId",
 )
 conexao.close()
 
-"""conexao = sqlite3.connect("banco_de_dados_F1.db")
-query = "SELECT DISTINCT location, alt FROM Dados_Formula_1 WHERE location == 'Rio de Janeiro'"
+# Consultas no Banco de Dados
+conexao = sqlite3.connect("banco_de_dados_F1.db")
+query = """
+    SELECT name, location, country, alt, COUNT(*) AS n_largadas, MIN(year) AS primeiro_ano, MAX(year) AS ultimo_ano, ROUND(AVG(
+        CASE 
+            WHEN situacao = 'Motor e arrefecimento' THEN 100.0
+            ELSE 0
+        END), 2) AS taxa_falhas_motor
+    FROM Dados_Formula_1 
+    GROUP BY name, location, country, alt
+    HAVING COUNT(DISTINCT raceId) >= 10
+    ORDER BY taxa_falhas_motor DESC
+    ;
+"""
 df_F1 = pd.read_sql_query(query, conexao)
-conexao.close() """
+conexao.close()
+
+print(df_F1)
 
 # print(status_result["situacao"].value_counts(normalize=True).to_string())
 #print(status_result.columns)
