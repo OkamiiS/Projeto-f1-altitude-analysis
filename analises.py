@@ -93,21 +93,28 @@ conexao.close()
 # Consultas no Banco de Dados
 conexao = sqlite3.connect("banco_de_dados_F1.db")
 query = """
-    SELECT name, location, country, alt, COUNT(*) AS n_largadas, MIN(year) AS primeiro_ano, MAX(year) AS ultimo_ano, ROUND(AVG(
+    SELECT COUNT(*) AS n_largadas, year/10*10 AS decada, 
+        ROUND(AVG(
         CASE 
             WHEN situacao = 'Motor e arrefecimento' THEN 100.0
             ELSE 0
-        END), 2) AS taxa_falhas_motor
+        END), 2) AS taxa_falhas_motor, 
+        CASE 
+            WHEN alt <= 13 THEN 'baixa'
+            WHEN alt < 145 THEN 'media'
+            WHEN alt < 1000 THEN 'alta'
+            ELSE 'muito alta'
+        END AS faixas_altitude, 
+        COUNT(DISTINCT circuitId) AS n_circuitos
     FROM Dados_Formula_1 
-    GROUP BY name, location, country, alt
-    HAVING COUNT(DISTINCT raceId) >= 10
-    ORDER BY taxa_falhas_motor DESC
+    GROUP BY decada, faixas_altitude
+    ORDER BY decada
     ;
 """
 df_F1 = pd.read_sql_query(query, conexao)
 conexao.close()
 
-print(df_F1)
+print(df_F1.pivot(index="decada", columns="faixas_altitude", values="taxa_falhas_motor"))
 
 # print(status_result["situacao"].value_counts(normalize=True).to_string())
 #print(status_result.columns)
