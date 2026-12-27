@@ -96,7 +96,7 @@ query = """
     SELECT COUNT(*) AS n_largadas, year/10*10 AS decada, 
         ROUND(AVG(
         CASE 
-            WHEN situacao = 'Motor e arrefecimento' THEN 100.0
+            WHEN situacao = 'Outras mecânicas' THEN 100.0
             ELSE 0
         END), 2) AS taxa_falhas_motor, 
         CASE 
@@ -118,3 +118,4 @@ print(df_F1.pivot(index="decada", columns="faixas_altitude", values="taxa_falhas
 
 # print(status_result["situacao"].value_counts(normalize=True).to_string())
 #print(status_result.columns)
+#print(status_result.describe())
