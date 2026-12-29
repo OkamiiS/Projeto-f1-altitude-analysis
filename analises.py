@@ -96,9 +96,9 @@ query = """
     SELECT COUNT(*) AS n_largadas, year/10*10 AS decada, 
         ROUND(AVG(
         CASE 
-            WHEN situacao = 'Outras mecânicas' THEN 100.0
+            WHEN situacao = 'Motor e arrefecimento' THEN 100.0 
             ELSE 0
-        END), 2) AS taxa_falhas_motor, 
+        END), 2) AS taxa_falhas, 
         CASE 
             WHEN alt <= 13 THEN 'baixa'
             WHEN alt < 145 THEN 'media'
@@ -111,6 +111,7 @@ query = """
     ORDER BY decada
     ;
 """
+
 df_F1 = pd.read_sql_query(query, conexao)
 conexao.close()
 
