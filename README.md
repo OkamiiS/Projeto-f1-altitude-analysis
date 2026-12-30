@@ -64,7 +64,7 @@ Os cortes 800 e 1200 deram o mesmo resultado, porque nenhum circuito fica entre 
 - Algumas peças que também dependem do ar (freios, injeção, acelerador e combustível) ficaram no grupo "Outras mecânicas", o que torna o grupo de controle impuro. Mas ao refazer o controle sem as peças, o padrão da faixa baixa com taxa maior que a alta se manteve em 7 de 8 décadas (a exceção, 1980, já era quase um empate).
 
 ## Resultados
-<!-- Gráficos (salve em uma pasta images/ e referencie) + as conclusões em linguagem simples. -->
+![Taxa de falhas por década e faixa de altitude](graficos_F1/grafico_df_F1.png)
 
 ## Como reproduzir
 <!-- Bibliotecas necessárias e a ordem de execução. -->
