@@ -1,6 +1,9 @@
-import pandas as pd
-import numpy as np
+import pandas as pd 
+import numpy as np 
 import sqlite3 
+import matplotlib.pyplot as plt
+import seaborn as sns 
+
 
 dfResults = pd.read_csv("data/results.csv")
 dfRaces = pd.read_csv("data/races.csv")
@@ -91,32 +94,43 @@ status_result[["resultId", "raceId", "year", "circuitId",
 conexao.close()
 
 # Consultas no Banco de Dados
-conexao = sqlite3.connect("banco_de_dados_F1.db")
-query = """
-    SELECT COUNT(*) AS n_largadas, year/10*10 AS decada, 
-        ROUND(AVG(
-        CASE 
-            WHEN situacao = 'Motor e arrefecimento' THEN 100.0 
-            ELSE 0
-        END), 2) AS taxa_falhas, 
-        CASE 
-            WHEN alt <= 13 THEN 'baixa'
-            WHEN alt < 145 THEN 'media'
-            WHEN alt < 1000 THEN 'alta'
-            ELSE 'muito alta'
-        END AS faixas_altitude, 
-        COUNT(DISTINCT circuitId) AS n_circuitos
-    FROM Dados_Formula_1 
-    GROUP BY decada, faixas_altitude
-    ORDER BY decada
-    ;
-"""
+def consult_db (consult_grupo, conexao):
+    query = """
+        SELECT COUNT(*) AS n_largadas, year/10*10 AS decada, 
+            ROUND(AVG(
+            CASE 
+                WHEN situacao = ? THEN 100.0 
+                ELSE 0
+            END), 2) AS taxa_falhas, 
+            CASE 
+                WHEN alt <= 13 THEN 'baixa'
+                WHEN alt < 145 THEN 'media'
+                WHEN alt < 1000 THEN 'alta'
+                ELSE 'muito alta'
+            END AS faixas_altitude, 
+            COUNT(DISTINCT circuitId) AS n_circuitos
+        FROM Dados_Formula_1 
+        GROUP BY decada, faixas_altitude
+        ORDER BY decada
+        ;
+    """
+    df_funcao = pd.read_sql_query(query, conexao, params=[consult_grupo])
+    df_funcao["grupo"] = consult_grupo
+    return df_funcao
 
-df_F1 = pd.read_sql_query(query, conexao)
-conexao.close()
+conexao_db = sqlite3.connect("banco_de_dados_F1.db")
 
-print(df_F1.pivot(index="decada", columns="faixas_altitude", values="taxa_falhas_motor"))
+df_grupo_arref = consult_db("Motor e arrefecimento", conexao_db)
+df_grupo_motor = consult_db("Outras mecânicas", conexao_db)
 
+conexao_db.close()
+
+df_F1 = pd.concat([df_grupo_arref, df_grupo_motor])
+sns.relplot(data=df_F1, x="decada", y="taxa_falhas", hue="faixas_altitude", col="grupo", hue_order="faixas_altitude", markers="o", kind="line")
+plt.savefig("grafico_df_F1.png", dpi=300, bbox_inches="tight")
+plt.show()
+
+#print(df_grupo_arref.pivot(index="decada", columns="faixas_altitude", values="taxa_falhas"))
 # print(status_result["situacao"].value_counts(normalize=True).to_string())
 #print(status_result.columns)
 #print(status_result.describe())
