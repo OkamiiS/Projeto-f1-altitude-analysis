@@ -3,7 +3,7 @@ import numpy as np
 import sqlite3 
 import matplotlib.pyplot as plt
 import seaborn as sns 
-
+import os
 
 dfResults = pd.read_csv("data/results.csv")
 dfRaces = pd.read_csv("data/races.csv")
@@ -81,6 +81,7 @@ status_result = status_result[~((status_result["grid"] == 0) & (status_result["s
 # Renomeação
 status_result = status_result.rename(columns={"name_circuito": "name"})
 
+# Criação do Banco de Dados
 conexao = sqlite3.connect("banco_de_dados_F1.db")
 status_result[["resultId", "raceId", "year", "circuitId", 
                "name", "location", "country", "alt", 
@@ -93,7 +94,7 @@ status_result[["resultId", "raceId", "year", "circuitId",
 )
 conexao.close()
 
-# Consultas no Banco de Dados
+# Função de Consultas do Banco de Dados
 def consult_db (consult_grupo, conexao):
     query = """
         SELECT COUNT(*) AS n_largadas, year/10*10 AS decada, 
@@ -104,7 +105,7 @@ def consult_db (consult_grupo, conexao):
             END), 2) AS taxa_falhas, 
             CASE 
                 WHEN alt <= 13 THEN 'baixa'
-                WHEN alt < 145 THEN 'media'
+                WHEN alt < 145 THEN 'média'
                 WHEN alt < 1000 THEN 'alta'
                 ELSE 'muito alta'
             END AS faixas_altitude, 
@@ -120,14 +121,37 @@ def consult_db (consult_grupo, conexao):
 
 conexao_db = sqlite3.connect("banco_de_dados_F1.db")
 
-df_grupo_arref = consult_db("Motor e arrefecimento", conexao_db)
-df_grupo_motor = consult_db("Outras mecânicas", conexao_db)
+# Chamada de função
+df_motor = consult_db("Motor e arrefecimento", conexao_db)
+df_controle = consult_db("Outras mecânicas", conexao_db)
 
 conexao_db.close()
 
-df_F1 = pd.concat([df_grupo_arref, df_grupo_motor])
-sns.relplot(data=df_F1, x="decada", y="taxa_falhas", hue="faixas_altitude", col="grupo", hue_order="faixas_altitude", markers="o", kind="line")
-plt.savefig("grafico_df_F1.png", dpi=300, bbox_inches="tight")
+# União dos dois Dataframe criados na chamada
+df_F1 = pd.concat([df_motor, df_controle], ignore_index=True)
+
+# Criação dá pasta de imagens para guardar o gráfico, caso não exista
+pasta = "graficos_F1"
+os.makedirs(pasta, exist_ok=True)
+
+# Criação do gráfico
+g = sns.relplot(data=df_F1, 
+            x="decada", 
+            y="taxa_falhas", 
+            hue="faixas_altitude",
+            palette="flare",
+            col="grupo", 
+            hue_order=["baixa", "média", "alta", "muito alta"], 
+            marker="o", kind="line")
+
+# Formatação do gráfico
+g.set_axis_labels(x_var="Década", y_var= "Taxa de falhas (%)")
+g.legend.set_title("Escala da faixa de altitude")
+g.set_titles("{col_name}")
+
+# Salvamento do gráfico na pasta
+g.savefig(f"{pasta}/grafico_df_F1.png", dpi=300, bbox_inches="tight")
+
 plt.show()
 
 #print(df_grupo_arref.pivot(index="decada", columns="faixas_altitude", values="taxa_falhas"))
