@@ -22,7 +22,7 @@ assert len(dfResults) == len(race_result), "A quantidade de linhas precisa ser i
 assert len(dfResults) == len(circuit_result), "A quantidade de linhas precisa ser igual"
 assert len(dfResults) == len(status_result), "A quantidade de linhas precisa ser igual"
 
-# Conversão de linhas especificas da coluna status para o tipo list
+# Conversão de linhas específicas da coluna status para o tipo list
 terminou = status_result.loc[status_result["status"].str.startswith(("Finished", "+"), na=False), "status"].unique().tolist()
 
 # 1. Motor e Arrefecimento (23 itens)
@@ -135,7 +135,7 @@ conexao_db.close()
 # União dos dois Dataframe criados na chamada
 df_F1 = pd.concat([df_motor, df_controle], ignore_index=True)
 
-# Criação dá pasta de imagens para guardar o gráfico, caso não exista
+# Criação da pasta de imagens para guardar o gráfico, caso não exista
 pasta = "graficos_F1"
 os.makedirs(pasta, exist_ok=True)
 
@@ -157,9 +157,6 @@ g.set_titles("{col_name}")
 # Salvamento do gráfico na pasta
 g.savefig(f"{pasta}/grafico_df_F1.png", dpi=300, bbox_inches="tight")
 
-# Descomente o comando abaixo para ver o gráfico em uma nova janela
-# plt.show()
-
 # Consulta para a criação da Tabela de época
 conexao = sqlite3.connect("banco_de_dados_F1.db")
 query = """
@@ -180,7 +177,7 @@ conexao.close()
 # Junção dos 3 circuitos com taxa de falhas de motor mais alto, com os 3 mais baixos
 df_juncao = pd.concat([df_tabela.head(3), df_tabela.tail(3)])
 
-# União dos primeiros anos com os últimos anos em uma unica coluna
+# União dos primeiros anos com os últimos anos em uma única coluna
 posicao = df_juncao.columns.get_loc("primeiro_ano")
 periodos = df_juncao["primeiro_ano"].astype(str) + "-" + df_juncao["ultimo_ano"].astype(str)
 df_juncao.insert(posicao,"periodo",periodos)
@@ -219,3 +216,6 @@ print(status_result["alt"].describe())
 # Imprime a tabela do database df_juncao
 print("\n", "=== Tabela de circuitos de maior e menor taxa ===")
 print(df_juncao.to_markdown(index=False, floatfmt=".1f"))
+
+# Descomente o comando abaixo para ver o gráfico em uma nova janela
+plt.show()
