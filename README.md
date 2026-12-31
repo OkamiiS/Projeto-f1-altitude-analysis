@@ -1,6 +1,13 @@
 # Altitude e falhas mecânicas na Fórmula 1
-- Projeto de análise de alguns dados do Dataset: Formula 1 World Championship (1950 - 2024)
-<!-- Resumo de 2 ou 3 frases: pergunta + resposta principal. Escreva por último. -->
+Análise das falhas de motor e arrefecimento na Fórmula 1 (1950–2024), comparando circuitos por faixa de altitude
+
+**Pergunta**Circuitos em altitudes maiores tiveram mais abandonos por falha de motor e arrefecimento na Fórmula 1 (1950–2024), depois de separar o efeito da época?
+
+**Resposta:** Comparando dentro de cada década, a faixa de altitude mais baixa teve a menor taxa de falhas de motor e arrefecimento em 7 das 8 décadas, e a faixa muito alta tendeu a ter a maior. Essa diferença é mais clara de 1950 a 1990 e diminui a partir dos anos 2000.
+
+**Cautela:** A relação não é uniforme (as faixas média e alta se alternam), a faixa muito alta tem poucos circuitos e os dados mostram associação, e não causa. Além disso, o tipo de circuito (rua ou autódromo) não está no dataset e pode explicar parte do padrão.
+
+**Ferramentas:** Python (pandas, seaborn, matplotlib) e SQL (SQLite)
 
 ## Pergunta
 - Circuitos em altitudes maiores tiveram mais abandonos por falha de motor e arrefecimento na Fórmula 1 (1950–2024), depois de separar o efeito da época?
@@ -64,7 +71,58 @@ Os cortes 800 e 1200 deram o mesmo resultado, porque nenhum circuito fica entre 
 - Algumas peças que também dependem do ar (freios, injeção, acelerador e combustível) ficaram no grupo "Outras mecânicas", o que torna o grupo de controle impuro. Mas ao refazer o controle sem as peças, o padrão da faixa baixa com taxa maior que a alta se manteve em 7 de 8 décadas (a exceção, 1980, já era quase um empate).
 
 ## Resultados
+
+**Resposta:** Comparando dentro de cada década, a faixa de altitude mais baixa teve a menor taxa de falhas de motor e arrefecimento em 7 das 8 décadas, e a faixa muito alta tendeu a ter a maior. Essa diferença é mais clara de 1950 a 1990 e diminui a partir dos anos 2000.
+
+**Cautela:** A relação não é uniforme (as faixas média e alta se alternam), a faixa muito alta tem poucos circuitos e os dados mostram associação, e não causa.
+
 ![Taxa de falhas por década e faixa de altitude](graficos_F1/grafico_df_F1.png)
 
+- **A queda geral:** a taxa de falhas de motor foi de cerca de 12 a 25% nos anos 1950 para 1 a 4% nos anos 2020.
+- **O motor:** a faixa baixa tem a menor taxa em 7 de 8 décadas, e a muito alta tende a ter a maior (com poucos circuitos).
+- **O controle:** nas outras mecânicas o padrão se inverte, com a faixa baixa no topo em 7 de 8 décadas.
+- **A convergência:** nas décadas recentes, as diferenças entre faixas ficam pequenas.
+- **A ressalva:** o resultado é compatível com a hipótese do ar rarefeito, e a seção de limitações explica por que não a prova.
+
+- A tabela abaixo mostra por que a época precisava ser controlada, seguindo os seguintes critérios: circuitos com pelo menos 10 corridas, ordenados pela taxa de falhas de motor e arrefecimento, mostrando os três maiores e os três menores.
+
+| Circuito                       | País         | Período   |   Altitude (m) |   Taxa de falhas de motor (%) |
+|:-------------------------------|:-------------|:----------|---------------:|------------------------------:|
+| Reims-Gueux                    | France       | 1950-1966 |             88 |                          28.1 |
+| Kyalami                        | South Africa | 1967-1993 |           1460 |                          22.1 |
+| Watkins Glen                   | USA          | 1961-1980 |            485 |                          18.5 |
+| Yas Marina Circuit             | UAE          | 2009-2024 |              3 |                           3.0 |
+| Circuit of the Americas        | USA          | 2012-2024 |            161 |                           2.4 |
+| Shanghai International Circuit | China        | 2004-2024 |              5 |                           1.9 |
+
+- A tavela mostra que os três circuitos de maior taxa deixaram o calendário até 1993, e os três de menor taxa começaram a partir de 2004 e continuam ativos, por isso a altitude não pode ser comparada entre circuitos sem separar a época.
+- Por exemplo o Kyalami, ele está entre os mais altos e também entre os de maior taxa, mas de outra época.
+
 ## Como reproduzir
-<!-- Bibliotecas necessárias e a ordem de execução. -->
+
+**Requisitos:** Python 3.14.5 (versão usada no desenvolvimento) 
+
+**Passo a passo**
+1. Clone o repositório e entre na pasta: 
+   - `git clone https://github.com/OkamiiS/Projeto-f1-altitude-analysis.git` e depois `cd Projeto-f1-altitude-analysis`
+
+2. Criar e ativar o ambiente virtual:
+   - Windows: `py -m venv .venv` e depois `.venv\Scripts\activate`
+   - Linux/macOS: `python3 -m venv .venv` e depois `source .venv/bin/activate`
+
+3. Instalar as dependências a partir do requirements.txt:
+   - `pip install -r requirements.txt`
+
+4. Rodar o script a partir da pasta do projeto (os caminhos dos dados são relativos):
+   - `python analises.py`
+
+**O que o script faz e o que gera:** cria o banco SQLite `banco_de_dados_F1.db` (que não vai para o Git), salva o gráfico em `graficos_F1/` e imprime seguintes resultados:
+- A taxas de falhas por década e faixa de altitude, nos dois grupos (base das conclusões em Resultados);
+- O número de circuitos em cada combinação de década e faixa (base da ressalva sobre a faixa "muito alta");
+- A proporção de cada grupo de status (origem do "Outros ≈ 3%");
+- As estatísticas da altitude (origem dos cortes de 13 m e 145 m);
+- A tabela de circuitos de maior e menor taxa (a mesma da seção Resultados).
+
+**Sobre o banco de dados e o gráfico:**
+- Os dados já estão na pasta data/, então não é preciso baixá-los do Kaggle. 
+- E o banco é recriado a cada execução e o gráfico é sobrescrito na execução.

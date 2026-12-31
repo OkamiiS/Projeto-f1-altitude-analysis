@@ -1,3 +1,0 @@
-results > status on statusId
-results > races on raceId
-results > races > circuits on circuitId
