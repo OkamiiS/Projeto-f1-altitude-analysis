@@ -137,4 +137,4 @@ A tabela abaixo mostra por que a época precisava ser controlada. Critérios: ci
 
 **Sobre o banco de dados e o gráfico:**
 - Os dados já estão na pasta data/, então não é preciso baixá-los do Kaggle. 
-- O banco é recriado a cada execução e o gráfico é sobrescrito na execução.
+- O banco é recriado a cada execução e o gráfico é sobrescrito na execução, sempre abrindo em uma nova janela.

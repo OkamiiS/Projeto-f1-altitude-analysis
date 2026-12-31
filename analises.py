@@ -200,7 +200,6 @@ print(df_motor.pivot(index="decada", columns="faixas_altitude", values="taxa_fal
 print("\n", "=== Taxa por década e faixa (controle) ===")
 print(df_controle.pivot(index="decada", columns="faixas_altitude", values="taxa_falhas").reindex(columns=ordem_colunas))
 
-
 # Imprime os poucos circuitos na faixa muito alta
 print("\n", "=== Circuitos com faixa muito alta ===")
 print(df_motor.pivot(index="decada", columns="faixas_altitude", values="n_circuitos").reindex(columns=ordem_colunas))
@@ -217,5 +216,5 @@ print(status_result["alt"].describe())
 print("\n", "=== Tabela de circuitos de maior e menor taxa ===")
 print(df_juncao.to_markdown(index=False, floatfmt=".1f"))
 
-# Descomente o comando abaixo para ver o gráfico em uma nova janela
+# Gráfico, abre em uma nova janela
 plt.show()
