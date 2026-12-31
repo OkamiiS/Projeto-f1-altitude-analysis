@@ -41,7 +41,6 @@ Análise das falhas de motor e arrefecimento na Fórmula 1 (1950–2024), compar
 ## Decisões
 
 - O dataset mistura os dados de dois Autódromos do Brasil, o Autódromo de Jacarepaguá (Rio de Janeiro) com o Autódromo Nelson Piquet (Brasília). Sendo o nome, o link e a altitude de 1126 m, de Brasília e as coordenadas e a localização são do Rio. Sabendo disso, escolhi usar a altitude de 10 m, mudando de 1126 m.
--
 - Fonte da altitude: https://mapcarta.com/pt/29133736
 
 - Foram removidos os pilotos que não largaram, possuindo os status "Did not qualify" e "Did not prequalify", mais as linhas com "grid == 0" de quem não terminou. Há também 12 "Did not qualify" com grid diferente de 0 (por isso usei um filtro com dois critérios) e o "grid == 0" também aparece em quem terminou, fato que eu interpretei como largada dos boxes ou dado ausente, mas não há uma confirmação pelo dataset. 
@@ -61,7 +60,7 @@ Análise das falhas de motor e arrefecimento na Fórmula 1 (1950–2024), compar
 
 - **Cortes de altitude:** (o motivo: 13 m é o primeiro quartil e 145 m a mediana da altitude das largadas; 1000 m é um corte físico. Diga também que a faixa "alta" cobre quase metade das largadas.)
 
-  - **Testes de sensibilidade** (comparados com a análise principal):
+  - **Testes de sensibilidade (comparados com a análise principal):**
    - 12/150 m: mudança de no máximo ≈ 0,9 ponto percentual, sem alterar a ordem das faixas;
    - 800 e 1200 m para a "muito alta": resultado idêntico, porque nenhum circuito fica entre Interlagos (785 m) e Kyalami (1460 m).
     - 13, 401 e 1000 m: a ordem entre média e alta mudou em algumas décadas, mas a baixa seguiu como a menor e a "muito alta" como a maior (exceto em 2020, com poucas largadas).
@@ -136,5 +135,5 @@ A tabela abaixo mostra por que a época precisava ser controlada. Critérios: ci
 - A tabela de circuitos de maior e menor taxa (a mesma da seção Resultados).
 
 **Sobre o banco de dados e o gráfico:**
-- Os dados já estão na pasta data/, então não é preciso baixá-los do Kaggle. 
+- Os dados já estão na pasta `data/`, então não é preciso baixá-los do Kaggle. 
 - O banco é recriado a cada execução e o gráfico é sobrescrito na execução, sempre abrindo em uma nova janela.
