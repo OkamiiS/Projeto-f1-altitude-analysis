@@ -201,7 +201,7 @@ print("\n", "=== Taxa por década e faixa (controle) ===")
 print(df_controle.pivot(index="decada", columns="faixas_altitude", values="taxa_falhas").reindex(columns=ordem_colunas))
 
 # Imprime os poucos circuitos na faixa muito alta
-print("\n", "=== Circuitos com faixa muito alta ===")
+print("\n", "=== Número de circuitos por década e faixa ===")
 print(df_motor.pivot(index="decada", columns="faixas_altitude", values="n_circuitos").reindex(columns=ordem_colunas))
 
 # Imprime os "Outros ≈ 3%"
